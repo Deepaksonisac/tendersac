@@ -1,7 +1,9 @@
-import "dotenv/config";
+import { config as loadEnv } from "dotenv";
+
+loadEnv({ path: [".env.development.local", ".env"] });
 import express from "express";
-import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
+import pg from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,24 +11,22 @@ import * as schema from "./schema";
 import { Actions } from "./actions";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const dbFile = process.env.DATABASE_URL || path.join(root, "data", "sac-india.db");
-await mkdir(path.dirname(dbFile), { recursive: true });
-const client = createClient({ url: dbFile.startsWith("file:") ? dbFile : `file:${dbFile}` });
-const db = drizzle(client, { schema });
-// Apply the shipped SQL migrations in journal order for local file databases.
-await client.execute("CREATE TABLE IF NOT EXISTS __local_migrations (name TEXT PRIMARY KEY)");
-for (const name of ["0001_initial.sql", "0002_sac_tender_erp_schema.sql", "0003_business_rules_decision_engine.sql", "0004_add_tender_summary.sql"]) {
-  const rows = await client.execute({ sql: "SELECT name FROM __local_migrations WHERE name = ?", args: [name] });
-  if (rows.rows.length) continue;
-  const sql = await readFile(path.join(root, "drizzle", name), "utf8");
-  for (const statement of sql.split(/--> statement-breakpoint|;\s*(?:\r?\n|$)/).map((s) => s.trim()).filter(Boolean)) await client.execute(statement);
-  await client.execute({ sql: "INSERT INTO __local_migrations(name) VALUES (?)", args: [name] });
-}
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error("DATABASE_URL is not set. Connect the Neon integration so its Postgres connection string is available.");
+const pool = new pg.Pool({ connectionString: databaseUrl });
+const db = drizzle(pool, { schema });
 const blobRoot = path.join(root, "data", "blobs");
 await mkdir(blobRoot, { recursive: true });
 const app = express();
 app.use(express.json({ limit: "30mb" }));
-app.get("/api/health", (_req, res) => res.json({ ok: true, database: dbFile }));
+app.get("/api/health", async (_req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ ok: true, database: "neon" });
+  } catch {
+    res.status(503).json({ ok: false, error: "Database unavailable" });
+  }
+});
 app.post("/actions", async (req, res) => {
   const { action, args } = req.body ?? {};
   const definition = Actions[action as keyof typeof Actions];

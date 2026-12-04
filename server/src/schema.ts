@@ -1,6 +1,10 @@
-import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { doublePrecision, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
-export const companyProfile = sqliteTable("company_profile", {
+const createdAt = () => timestamp("created_at", { mode: "date", withTimezone: true }).notNull().$defaultFn(() => new Date());
+const updatedAt = () => timestamp("updated_at", { mode: "date", withTimezone: true }).notNull().$defaultFn(() => new Date());
+const identityId = () => integer("id").primaryKey().generatedByDefaultAsIdentity();
+
+export const companyProfile = pgTable("company_profile", {
   id: integer("id").primaryKey(),
   name: text("name").notNull().default("Secure Automation Consultants (SAC India)"),
   address: text("address").notNull().default(""),
@@ -11,18 +15,18 @@ export const companyProfile = sqliteTable("company_profile", {
   pan: text("pan").notNull().default(""),
   msmeStatus: text("msme_status").notNull().default(""),
   udyam: text("udyam").notNull().default(""),
-  annualTurnover: real("annual_turnover").notNull().default(0),
-  yearsExperience: real("years_experience").notNull().default(0),
+  annualTurnover: doublePrecision("annual_turnover").notNull().default(0),
+  yearsExperience: doublePrecision("years_experience").notNull().default(0),
   similarProjects: integer("similar_projects").notNull().default(0),
   certifications: text("certifications").notNull().default(""),
   oemAuthorizations: text("oem_authorizations").notNull().default(""),
-  defaultGstRate: real("default_gst_rate").notNull().default(18),
+  defaultGstRate: doublePrecision("default_gst_rate").notNull().default(18),
   notifyEmail: text("notify_email").notNull().default(""),
   emailReminders: integer("email_reminders").notNull().default(0),
 });
 
-export const tenders = sqliteTable("tenders", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const tenders = pgTable("tenders", {
+  id: identityId(),
   tenderNo: text("tender_no").notNull().unique(),
   refNo: text("ref_no").notNull().default(""),
   title: text("title").notNull(),
@@ -35,9 +39,9 @@ export const tenders = sqliteTable("tenders", {
   location: text("location").notNull().default(""),
   deliveryLocation: text("delivery_location").notNull().default(""),
   quantity: text("quantity").notNull().default(""),
-  estValue: real("est_value").notNull().default(0),
-  docFee: real("doc_fee").notNull().default(0),
-  emdAmount: real("emd_amount").notNull().default(0),
+  estValue: doublePrecision("est_value").notNull().default(0),
+  docFee: doublePrecision("doc_fee").notNull().default(0),
+  emdAmount: doublePrecision("emd_amount").notNull().default(0),
   emdExemption: text("emd_exemption").notNull().default(""),
   status: text("status").notNull().default("New"),
   publishedDate: text("published_date").notNull().default(""),
@@ -50,8 +54,8 @@ export const tenders = sqliteTable("tenders", {
   techOpening: text("tech_opening").notNull().default(""),
   finOpening: text("fin_opening").notNull().default(""),
   resultDate: text("result_date").notNull().default(""),
-  minTurnover: real("min_turnover").notNull().default(0),
-  reqExperienceYears: real("req_experience_years").notNull().default(0),
+  minTurnover: doublePrecision("min_turnover").notNull().default(0),
+  reqExperienceYears: doublePrecision("req_experience_years").notNull().default(0),
   similarWork: text("similar_work").notNull().default(""),
   workOrdersReq: text("work_orders_req").notNull().default(""),
   completionCertReq: text("completion_cert_req").notNull().default(""),
@@ -65,7 +69,7 @@ export const tenders = sqliteTable("tenders", {
   finQualification: text("fin_qualification").notNull().default(""),
   certificationsRequired: text("certifications_required").notNull().default(""),
   emdValidity: text("emd_validity").notNull().default(""),
-  pbgAmount: real("pbg_amount").notNull().default(0),
+  pbgAmount: doublePrecision("pbg_amount").notNull().default(0),
   pbgTerms: text("pbg_terms").notNull().default(""),
   securityDeposit: text("security_deposit").notNull().default(""),
   paymentTerms: text("payment_terms").notNull().default(""),
@@ -86,17 +90,17 @@ export const tenders = sqliteTable("tenders", {
   submissionInstructions: text("submission_instructions").notNull().default(""),
   specialTerms: text("special_terms").notNull().default(""),
   risks: text("risks").notNull().default(""),
-  extractionConfidence: real("extraction_confidence").notNull().default(0),
+  extractionConfidence: doublePrecision("extraction_confidence").notNull().default(0),
   summary: text("summary").notNull().default(""),
   sourceFileName: text("source_file_name").notNull().default(""),
   fieldSources: text("field_sources").notNull().default("{}"),
   notes: text("notes").notNull().default(""),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
 });
 
-export const boqItems = sqliteTable("boq_items", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const boqItems = pgTable("boq_items", {
+  id: identityId(),
   tenderId: integer("tender_id").notNull(),
   itemNo: text("item_no").notNull().default(""),
   description: text("description").notNull().default(""),
@@ -105,63 +109,63 @@ export const boqItems = sqliteTable("boq_items", {
   make: text("make").notNull().default(""),
   model: text("model").notNull().default(""),
   unit: text("unit").notNull().default("Nos"),
-  qty: real("qty").notNull().default(0),
-  estRate: real("est_rate").notNull().default(0),
-  purchase: real("purchase").notNull().default(0),
-  transport: real("transport").notNull().default(0),
-  loading: real("loading").notNull().default(0),
-  installation: real("installation").notNull().default(0),
-  labour: real("labour").notNull().default(0),
-  cabling: real("cabling").notNull().default(0),
-  configuration: real("configuration").notNull().default(0),
-  testing: real("testing").notNull().default(0),
-  misc: real("misc").notNull().default(0),
-  warrantyProvision: real("warranty_provision").notNull().default(0),
-  otherCost: real("other_cost").notNull().default(0),
+  qty: doublePrecision("qty").notNull().default(0),
+  estRate: doublePrecision("est_rate").notNull().default(0),
+  purchase: doublePrecision("purchase").notNull().default(0),
+  transport: doublePrecision("transport").notNull().default(0),
+  loading: doublePrecision("loading").notNull().default(0),
+  installation: doublePrecision("installation").notNull().default(0),
+  labour: doublePrecision("labour").notNull().default(0),
+  cabling: doublePrecision("cabling").notNull().default(0),
+  configuration: doublePrecision("configuration").notNull().default(0),
+  testing: doublePrecision("testing").notNull().default(0),
+  misc: doublePrecision("misc").notNull().default(0),
+  warrantyProvision: doublePrecision("warranty_provision").notNull().default(0),
+  otherCost: doublePrecision("other_cost").notNull().default(0),
 });
 
-export const supplierQuotes = sqliteTable("supplier_quotes", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const supplierQuotes = pgTable("supplier_quotes", {
+  id: identityId(),
   boqItemId: integer("boq_item_id").notNull(),
   supplier: text("supplier").notNull(),
-  price: real("price").notNull().default(0),
+  price: doublePrecision("price").notNull().default(0),
   remarks: text("remarks").notNull().default(""),
 });
 
-export const costings = sqliteTable("costings", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const costings = pgTable("costings", {
+  id: identityId(),
   tenderId: integer("tender_id").notNull().unique(),
-  material: real("material").notNull().default(0),
-  labour: real("labour").notNull().default(0),
-  installation: real("installation").notNull().default(0),
-  transport: real("transport").notNull().default(0),
-  accessories: real("accessories").notNull().default(0),
-  subcontractor: real("subcontractor").notNull().default(0),
-  otherDirect: real("other_direct").notNull().default(0),
-  admin: real("admin").notNull().default(0),
-  finance: real("finance").notNull().default(0),
-  bank: real("bank").notNull().default(0),
-  processing: real("processing").notNull().default(0),
-  warrantyProv: real("warranty_prov").notNull().default(0),
-  amcProv: real("amc_prov").notNull().default(0),
-  contingency: real("contingency").notNull().default(0),
-  otherOverhead: real("other_overhead").notNull().default(0),
-  gstRate: real("gst_rate").notNull().default(18),
-  inputGstRecoverable: real("input_gst_recoverable").notNull().default(0),
-  nonRecoverableGst: real("non_recoverable_gst").notNull().default(0),
-  tdsRate: real("tds_rate").notNull().default(0),
-  otherDeductions: real("other_deductions").notNull().default(0),
-  sellingExGst: real("selling_ex_gst").notNull().default(0),
-  desiredMargin: real("desired_margin").notNull().default(10),
+  material: doublePrecision("material").notNull().default(0),
+  labour: doublePrecision("labour").notNull().default(0),
+  installation: doublePrecision("installation").notNull().default(0),
+  transport: doublePrecision("transport").notNull().default(0),
+  accessories: doublePrecision("accessories").notNull().default(0),
+  subcontractor: doublePrecision("subcontractor").notNull().default(0),
+  otherDirect: doublePrecision("other_direct").notNull().default(0),
+  admin: doublePrecision("admin").notNull().default(0),
+  finance: doublePrecision("finance").notNull().default(0),
+  bank: doublePrecision("bank").notNull().default(0),
+  processing: doublePrecision("processing").notNull().default(0),
+  warrantyProv: doublePrecision("warranty_prov").notNull().default(0),
+  amcProv: doublePrecision("amc_prov").notNull().default(0),
+  contingency: doublePrecision("contingency").notNull().default(0),
+  otherOverhead: doublePrecision("other_overhead").notNull().default(0),
+  gstRate: doublePrecision("gst_rate").notNull().default(18),
+  inputGstRecoverable: doublePrecision("input_gst_recoverable").notNull().default(0),
+  nonRecoverableGst: doublePrecision("non_recoverable_gst").notNull().default(0),
+  tdsRate: doublePrecision("tds_rate").notNull().default(0),
+  otherDeductions: doublePrecision("other_deductions").notNull().default(0),
+  sellingExGst: doublePrecision("selling_ex_gst").notNull().default(0),
+  desiredMargin: doublePrecision("desired_margin").notNull().default(10),
 });
 
-export const bids = sqliteTable("bids", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const bids = pgTable("bids", {
+  id: identityId(),
   tenderId: integer("tender_id").notNull(),
   submissionDate: text("submission_date").notNull().default(""),
-  quotedExGst: real("quoted_ex_gst").notNull().default(0),
-  gstRate: real("gst_rate").notNull().default(18),
-  estimatedCost: real("estimated_cost").notNull().default(0),
+  quotedExGst: doublePrecision("quoted_ex_gst").notNull().default(0),
+  gstRate: doublePrecision("gst_rate").notNull().default(18),
+  estimatedCost: doublePrecision("estimated_cost").notNull().default(0),
   approvalStage: text("approval_stage").notNull().default("Prepared"),
   emdSubmitted: integer("emd_submitted").notNull().default(0),
   emdMode: text("emd_mode").notNull().default(""),
@@ -170,20 +174,20 @@ export const bids = sqliteTable("bids", {
   finStatus: text("fin_status").notNull().default("Pending"),
   position: text("position").notNull().default(""),
   result: text("result").notNull().default("Pending"),
-  competitorL1: real("competitor_l1").notNull().default(0),
-  awardValue: real("award_value").notNull().default(0),
+  competitorL1: doublePrecision("competitor_l1").notNull().default(0),
+  awardValue: doublePrecision("award_value").notNull().default(0),
   lossReason: text("loss_reason").notNull().default(""),
   techRejection: text("tech_rejection").notNull().default(""),
   finRejection: text("fin_rejection").notNull().default(""),
   remarks: text("remarks").notNull().default(""),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  createdAt: createdAt(),
 });
 
-export const securities = sqliteTable("securities", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const securities = pgTable("securities", {
+  id: identityId(),
   tenderId: integer("tender_id").notNull(),
   kind: text("kind").notNull().default("EMD"),
-  amount: real("amount").notNull().default(0),
+  amount: doublePrecision("amount").notNull().default(0),
   mode: text("mode").notNull().default(""),
   reference: text("reference").notNull().default(""),
   issueDate: text("issue_date").notNull().default(""),
@@ -191,8 +195,8 @@ export const securities = sqliteTable("securities", {
   status: text("status").notNull().default("Blocked"),
 });
 
-export const documents = sqliteTable("documents", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const documents = pgTable("documents", {
+  id: identityId(),
   tenderId: integer("tender_id"),
   docType: text("doc_type").notNull().default("Other"),
   name: text("name").notNull(),
@@ -202,98 +206,98 @@ export const documents = sqliteTable("documents", {
   expiryDate: text("expiry_date").notNull().default(""),
   owner: text("owner").notNull().default(""),
   verified: integer("verified").notNull().default(0),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  createdAt: createdAt(),
 });
 
-export const orders = sqliteTable("orders", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const orders = pgTable("orders", {
+  id: identityId(),
   tenderId: integer("tender_id").notNull().unique(),
   orderNo: text("order_no").notNull().default(""),
-  awardValue: real("award_value").notNull().default(0),
+  awardValue: doublePrecision("award_value").notNull().default(0),
   status: text("status").notNull().default("Active"),
-  estimatedCost: real("estimated_cost").notNull().default(0),
-  estimatedProfit: real("estimated_profit").notNull().default(0),
-  pbgAmount: real("pbg_amount").notNull().default(0),
-  retention: real("retention").notNull().default(0),
+  estimatedCost: doublePrecision("estimated_cost").notNull().default(0),
+  estimatedProfit: doublePrecision("estimated_profit").notNull().default(0),
+  pbgAmount: doublePrecision("pbg_amount").notNull().default(0),
+  retention: doublePrecision("retention").notNull().default(0),
   warrantyObligations: text("warranty_obligations").notNull().default(""),
-  tdsDeducted: real("tds_deducted").notNull().default(0),
-  outputGst: real("output_gst").notNull().default(0),
-  recoverableItc: real("recoverable_itc").notNull().default(0),
-  nonRecoverableGst: real("non_recoverable_gst").notNull().default(0),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  tdsDeducted: doublePrecision("tds_deducted").notNull().default(0),
+  outputGst: doublePrecision("output_gst").notNull().default(0),
+  recoverableItc: doublePrecision("recoverable_itc").notNull().default(0),
+  nonRecoverableGst: doublePrecision("non_recoverable_gst").notNull().default(0),
+  createdAt: createdAt(),
 });
 
-export const expenses = sqliteTable("expenses", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const expenses = pgTable("expenses", {
+  id: identityId(),
   orderId: integer("order_id").notNull(),
   category: text("category").notNull().default("Material Purchase"),
   description: text("description").notNull().default(""),
-  amount: real("amount").notNull().default(0),
+  amount: doublePrecision("amount").notNull().default(0),
   expenseDate: text("expense_date").notNull().default(""),
 });
 
-export const payments = sqliteTable("payments", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const payments = pgTable("payments", {
+  id: identityId(),
   orderId: integer("order_id").notNull(),
   kind: text("kind").notNull().default("Invoice"),
   refNo: text("ref_no").notNull().default(""),
-  amount: real("amount").notNull().default(0),
+  amount: doublePrecision("amount").notNull().default(0),
   payDate: text("pay_date").notNull().default(""),
   remarks: text("remarks").notNull().default(""),
 });
 
-export const appUsers = sqliteTable("app_users", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const appUsers = pgTable("app_users", {
+  id: identityId(),
   name: text("name").notNull(),
   email: text("email").notNull().default(""),
   role: text("role").notNull().default("Viewer"),
   active: integer("active").notNull().default(1),
 });
 
-export const auditLogs = sqliteTable("audit_logs", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const auditLogs = pgTable("audit_logs", {
+  id: identityId(),
   action: text("action").notNull(),
   entity: text("entity").notNull().default(""),
   detail: text("detail").notNull().default(""),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  createdAt: createdAt(),
 });
 
-export const businessRules = sqliteTable("business_rules", {
+export const businessRules = pgTable("business_rules", {
   id: integer("id").primaryKey(),
   businessCategories: text("business_categories").notNull().default(""),
   productsServices: text("products_services").notNull().default(""),
   operatingLocations: text("operating_locations").notNull().default(""),
-  minTenderValue: real("min_tender_value").notNull().default(10000000),
-  maxTenderValue: real("max_tender_value").notNull().default(0),
-  minNetProfit: real("min_net_profit").notNull().default(1500000),
-  minProfitMargin: real("min_profit_margin").notNull().default(15),
-  targetProfitMargin: real("target_profit_margin").notNull().default(20),
-  preferredProfitMargin: real("preferred_profit_margin").notNull().default(25),
-  targetAnnualProfit: real("target_annual_profit").notNull().default(0),
-  maxCostOverrunPct: real("max_cost_overrun_pct").notNull().default(10),
+  minTenderValue: doublePrecision("min_tender_value").notNull().default(10000000),
+  maxTenderValue: doublePrecision("max_tender_value").notNull().default(0),
+  minNetProfit: doublePrecision("min_net_profit").notNull().default(1500000),
+  minProfitMargin: doublePrecision("min_profit_margin").notNull().default(15),
+  targetProfitMargin: doublePrecision("target_profit_margin").notNull().default(20),
+  preferredProfitMargin: doublePrecision("preferred_profit_margin").notNull().default(25),
+  targetAnnualProfit: doublePrecision("target_annual_profit").notNull().default(0),
+  maxCostOverrunPct: doublePrecision("max_cost_overrun_pct").notNull().default(10),
   maxRiskLevel: text("max_risk_level").notNull().default("Medium"),
-  maxProjectDurationMonths: real("max_project_duration_months").notNull().default(0),
-  maxPaymentDelayDays: real("max_payment_delay_days").notNull().default(0),
+  maxProjectDurationMonths: doublePrecision("max_project_duration_months").notNull().default(0),
+  maxPaymentDelayDays: doublePrecision("max_payment_delay_days").notNull().default(0),
   preferredDepartments: text("preferred_departments").notNull().default(""),
   preferredCategories: text("preferred_categories").notNull().default(""),
   preferredProjectTypes: text("preferred_project_types").notNull().default(""),
   preferredPaymentTerms: text("preferred_payment_terms").notNull().default(""),
-  workingCapital: real("working_capital").notNull().default(0),
-  bgLimit: real("bg_limit").notNull().default(0),
-  emdBudget: real("emd_budget").notNull().default(0),
+  workingCapital: doublePrecision("working_capital").notNull().default(0),
+  bgLimit: doublePrecision("bg_limit").notNull().default(0),
+  emdBudget: doublePrecision("emd_budget").notNull().default(0),
   manpowerCapacity: text("manpower_capacity").notNull().default(""),
   categoryRules: text("category_rules").notNull().default("[]"),
   departmentMinimums: text("department_minimums").notNull().default(""),
   rulesConfig: text("rules_config").notNull().default("[]"),
 });
 
-export const decisionOverrides = sqliteTable("decision_overrides", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const decisionOverrides = pgTable("decision_overrides", {
+  id: identityId(),
   tenderId: integer("tender_id").notNull(),
   userName: text("user_name").notNull().default(""),
   userRole: text("user_role").notNull().default(""),
   originalRecommendation: text("original_recommendation").notNull().default(""),
   finalDecision: text("final_decision").notNull().default(""),
   reason: text("reason").notNull().default(""),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  createdAt: createdAt(),
 });

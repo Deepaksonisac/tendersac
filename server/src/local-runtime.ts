@@ -1,10 +1,10 @@
 import { z } from "zod";
-import type { LibSQLDatabase } from "drizzle-orm/libsql";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "./schema";
 
 export { z };
 export type Ctx = {
-  db<T extends DatabaseSchema = DatabaseSchema>(): LibSQLDatabase<T>;
+  db<T extends DatabaseSchema = DatabaseSchema>(): NodePgDatabase<T>;
   invalidateQueries(): void;
   blobs: { put(key: string, data: Uint8Array, options?: { contentType?: string }): Promise<void>; getUrl(key: string): Promise<string>; delete(key: string): Promise<void> };
   inference: { complete(prompt: string, options: { schema: unknown }): Promise<any> };

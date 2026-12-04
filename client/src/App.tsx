@@ -891,7 +891,8 @@ export function UploadView({ data, canEdit, openTender, embedded }: { data: Stat
       setPages(res.fieldPages);
       setConfidence(res.confidence);
       setNote(res.note);
-      setBoq((res.boqItems ?? []).filter((x) => x.description.trim() !== "").map((x) => ({ description: x.description, qty: Number(x.qty) || 0, unit: x.unit || "Nos", specs: x.specs || "" })));
+      const boqDrafts: { description: string; qty: number; unit: string; specs: string }[] = res.boqItems ?? [];
+      setBoq(boqDrafts.filter((x) => x.description.trim() !== "").map((x) => ({ description: x.description, qty: Number(x.qty) || 0, unit: x.unit || "Nos", specs: x.specs || "" })));
       setForm(f);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "AI extraction failed. You can still fill the form manually below.");

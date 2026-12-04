@@ -1,0 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --shadow-card: 0 1px 2px rgb(18 61 33 / 0.06), 0 6px 20px -8px rgb(18 61 33 / 0.14);
+  --shadow-pop: 0 10px 34px -10px rgb(18 61 33 / 0.30);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #eaf6ec;
+  --surface: #ffffff;
+  --surface2: #f1f9f2;
+  --surface3: #dff1e2;
+  --text: #14291a;
+  --dim: #5c7263;
+  --border: #d0e7d3;
+  --border-strong: #a5cda9;
+  --accent: #25964a;
+  --accent-strong: #1b7839;
+  --accent-soft: #e2f5e7;
+  --navy: #123d21;
+  --navy2: #17512c;
+  --navy3: #206636;
+  --gold: #9edb5f;
+  --good: #128a4c;
+  --good-soft: #e2f6ea;
+  --warn: #c77400;
+  --warn-soft: #fdf1de;
+  --bad: #cf222e;
+  --bad-soft: #fdecec;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@layer base {
+  body {
+    font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+  h1, h2, h3, .font-display {
+    font-family: "Sora", "Source Sans 3", system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  /* Refined data tables everywhere: one consistent enterprise table
+     system — tinted sticky-feel header row, hairline dividers, gentle
+     row hover — so every module table reads as the same product. */
+  table thead th {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+    background-color: var(--surface2);
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  table tbody tr {
+    transition: background-color 120ms ease;
+  }
+  table tbody tr:hover {
+    background-color: var(--surface2);
+  }
+  table td {
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Numbers in KPI tiles and money cells align like a ledger. */
+  .font-display {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Section rhythm: content column breathes a little more on desktop. */
+  main {
+    line-height: 1.55;
+  }
+  /* Slim, theme-matched scrollbars for panels and the sidebar. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 8px;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}

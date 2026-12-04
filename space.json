@@ -1,0 +1,8 @@
+{
+  "runtime": "typescript",
+  "platformVersion": 31,
+  "entry": "client/dist/index.html",
+  "name": "SAC INDIA – Tender Management ERP",
+  "slug": "sac-india-tender-management-erp",
+  "managedCronJobs": []
+}

@@ -189,7 +189,7 @@ export const Actions = {
       rules: z.record(z.string(), z.unknown()).nullable(),
       overrides: z.array(z.record(z.string(), z.unknown())),
     }),
-    async handler(ctx) {
+    async handler(ctx, _args?: unknown) {
       const db = ctx.db<typeof schema>();
       const [profile, tenders, boqItems, quotes, costings, bids, securities, documents, orders, expenses, payments, users, audit, rulesRows, overrides] = await Promise.all([
         db.select().from(schema.companyProfile),

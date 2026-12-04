@@ -20,6 +20,6 @@ export function createActionClient<T>(): Client<T> {
     return body.data;
   } }) as Client<T>;
 }
-export function actionFields<T>(): any { return new Proxy({}, { get: () => new Proxy({}, { get: () => ({}) }) }); }
+export function actionFields<T>(): Record<keyof T, any> { return new Proxy({}, { get: () => new Proxy({}, { get: () => ({}) }) }) as Record<keyof T, any>; }
 export type ApiRequest = unknown;
 export type ApiResponse<T, K extends string> = T extends Record<K, (...args: any[]) => Promise<infer R>> ? R : any;

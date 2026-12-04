@@ -2,7 +2,6 @@ import "dotenv/config";
 import express from "express";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import { migrate } from "drizzle-orm/libsql/migrator";
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,7 +34,7 @@ app.post("/actions", async (req, res) => {
   try {
     const parsed = definition.request.parse(args ?? {});
     const ctx = {
-      db: <T,>() => db as any,
+      db: () => db,
       invalidateQueries: () => undefined,
       blobs: {
         put: async (key: string, data: Uint8Array) => { await writeFile(path.join(blobRoot, path.basename(key)), data); },

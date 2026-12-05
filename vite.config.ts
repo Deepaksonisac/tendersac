@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     host: "0.0.0.0",
-    allowedHosts: ["sb-30mzy9ea4jal.vercel.run", "workspace-d47mn6dv-fd1c16e3fc0dc95f.v0.build"],
+    allowedHosts: ["sb-30mzy9ea4jal.vercel.run", "workspace-d47mn6dv-fd1c16e3fc0dc95f.v0.build", "workspace-dmtncdbv-481a2e8d35c600aa.v0.build"],
   },
   build: {
     outDir: "dist",
